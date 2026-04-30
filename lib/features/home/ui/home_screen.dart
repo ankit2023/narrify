@@ -23,7 +23,9 @@ class HomeScreen extends StatelessWidget {
                 return Container(
                   decoration: BoxDecoration(
                     color: Theme.of(context).scaffoldBackgroundColor,
-                    borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+                    borderRadius: const BorderRadius.vertical(
+                      top: Radius.circular(28),
+                    ),
                   ),
                   child: Column(
                     children: [
@@ -42,9 +44,9 @@ class HomeScreen extends StatelessWidget {
                       Text(
                         'Select Voice Profile',
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: -0.5,
-                            ),
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: -0.5,
+                        ),
                       ),
                       const SizedBox(height: 8),
                       Expanded(
@@ -52,94 +54,146 @@ class HomeScreen extends StatelessWidget {
                           controller: controller,
                           padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
                           itemCount: allVoices.length + 1,
-                          separatorBuilder: (context, index) => const SizedBox(height: 8),
+                          separatorBuilder: (context, index) =>
+                              const SizedBox(height: 8),
                           itemBuilder: (context, index) {
                             if (index == 0) {
                               return ListTile(
                                 leading: Container(
                                   padding: const EdgeInsets.all(8),
                                   decoration: BoxDecoration(
-                                    color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
+                                    color: Theme.of(context).colorScheme.primary
+                                        .withValues(alpha: 0.1),
                                     shape: BoxShape.circle,
                                   ),
-                                  child: Icon(Icons.add_rounded, color: Theme.of(context).colorScheme.primary),
+                                  child: Icon(
+                                    Icons.add_rounded,
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.primary,
+                                  ),
                                 ),
                                 title: const Text(
                                   'Create Custom Voice',
-                                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 16,
+                                  ),
                                 ),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(16),
+                                ),
                                 onTap: () {
                                   Navigator.pop(modalCtx);
-                                  context.pushScreenName(AppRoutes.customVoice).then((_) {
-                                    if (context.mounted) {
-                                      context.read<TtsCubit>().loadCustomVoices();
-                                    }
-                                  });
+                                  context
+                                      .pushScreenName(AppRoutes.customVoice)
+                                      .then((_) {
+                                        if (context.mounted) {
+                                          context
+                                              .read<TtsCubit>()
+                                              .loadCustomVoices();
+                                        }
+                                      });
                                 },
                               );
                             }
-                            
+
                             final voice = allVoices[index - 1];
                             final isCustom = !voice.id.startsWith('system_');
-                            final isSelected = state.selectedVoice?.id == voice.id;
-                            final isPreviewing = state.previewingVoiceId == voice.id;
-                            
+                            final isSelected =
+                                state.selectedVoice?.id == voice.id;
+                            final isPreviewing =
+                                state.previewingVoiceId == voice.id;
+
                             return Container(
                               decoration: BoxDecoration(
-                                color: isSelected 
-                                    ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.05)
+                                color: isSelected
+                                    ? Theme.of(context).colorScheme.primary
+                                          .withValues(alpha: 0.05)
                                     : Colors.transparent,
                                 borderRadius: BorderRadius.circular(20),
                                 border: Border.all(
-                                  color: isSelected 
-                                      ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.3)
+                                  color: isSelected
+                                      ? Theme.of(context).colorScheme.primary
+                                            .withValues(alpha: 0.3)
                                       : Colors.transparent,
                                 ),
                               ),
                               child: ListTile(
-                                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 4,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
                                 selected: isSelected,
                                 title: Text(
                                   voice.name,
                                   style: TextStyle(
-                                    fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
+                                    fontWeight: isSelected
+                                        ? FontWeight.bold
+                                        : FontWeight.w600,
                                     fontSize: 16,
-                                    color: isSelected ? Theme.of(context).colorScheme.primary : null,
+                                    color: isSelected
+                                        ? Theme.of(context).colorScheme.primary
+                                        : null,
                                   ),
                                 ),
                                 subtitle: Text(
                                   '${voice.locale ?? "Default"} ${isCustom ? "• Custom Profile" : ""}',
                                   style: TextStyle(
                                     fontSize: 12,
-                                    color: isSelected 
-                                        ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.7)
+                                    color: isSelected
+                                        ? Theme.of(context).colorScheme.primary
+                                              .withValues(alpha: 0.7)
                                         : Colors.grey.shade600,
                                   ),
                                 ),
                                 trailing: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    if (isCustom) 
+                                    if (isCustom)
                                       IconButton(
-                                        icon: const Icon(Icons.delete_outline_rounded, color: Colors.redAccent, size: 20),
-                                        onPressed: () => _showDeleteVoiceBottomSheet(context, voice.id),
+                                        icon: const Icon(
+                                          Icons.delete_outline_rounded,
+                                          color: Colors.redAccent,
+                                          size: 20,
+                                        ),
+                                        onPressed: () =>
+                                            _showDeleteVoiceBottomSheet(
+                                              context,
+                                              voice.id,
+                                            ),
                                         visualDensity: VisualDensity.compact,
                                       ),
                                     IconButton(
-                                      icon: Icon(isPreviewing ? Icons.stop_circle_rounded : Icons.play_circle_outline),
-                                      color: isPreviewing 
-                                          ? Theme.of(context).colorScheme.primary 
-                                          : (isSelected ? Theme.of(context).colorScheme.primary : null),
+                                      icon: Icon(
+                                        isPreviewing
+                                            ? Icons.stop_circle_rounded
+                                            : Icons.play_circle_outline,
+                                      ),
+                                      color: isPreviewing
+                                          ? Theme.of(
+                                              context,
+                                            ).colorScheme.primary
+                                          : (isSelected
+                                                ? Theme.of(
+                                                    context,
+                                                  ).colorScheme.primary
+                                                : null),
                                       onPressed: () {
-                                        context.read<TtsCubit>().previewVoice(voice);
+                                        context.read<TtsCubit>().previewVoice(
+                                          voice,
+                                        );
                                       },
                                     ),
                                   ],
                                 ),
                                 onTap: () async {
-                                  await context.read<TtsCubit>().selectVoice(voice);
+                                  await context.read<TtsCubit>().selectVoice(
+                                    voice,
+                                  );
                                   if (context.mounted) {
                                     Navigator.pop(modalCtx);
                                   }
@@ -191,7 +245,9 @@ class HomeScreen extends StatelessWidget {
             const SizedBox(height: 24),
             Text(
               'Delete Voice Profile',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+              style: Theme.of(
+                context,
+              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 12),
@@ -211,15 +267,26 @@ class HomeScreen extends StatelessWidget {
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.all(16),
                 elevation: 0,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
               ),
-              child: const Text('Delete', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+              child: const Text(
+                'Delete',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+              ),
             ),
             const SizedBox(height: 12),
             TextButton(
               onPressed: () => Navigator.pop(ctx),
               style: TextButton.styleFrom(padding: const EdgeInsets.all(16)),
-              child: Text('Cancel', style: TextStyle(color: Colors.grey.shade700, fontWeight: FontWeight.bold)),
+              child: Text(
+                'Cancel',
+                style: TextStyle(
+                  color: Colors.grey.shade700,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ),
             const SizedBox(height: 16),
           ],
@@ -232,19 +299,23 @@ class HomeScreen extends StatelessWidget {
     final TextEditingController filenameController = TextEditingController(
       text: 'Audio_${DateTime.now().millisecondsSinceEpoch}',
     );
-    
+
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (sheetCtx) {
         return Padding(
-          padding: EdgeInsets.only(bottom: MediaQuery.of(sheetCtx).viewInsets.bottom),
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.of(sheetCtx).viewInsets.bottom,
+          ),
           child: Container(
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
               color: Theme.of(context).scaffoldBackgroundColor,
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(28),
+              ),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -264,9 +335,9 @@ class HomeScreen extends StatelessWidget {
                 Text(
                   'Save Audio File',
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: -0.5,
-                      ),
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: -0.5,
+                  ),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 24),
@@ -289,7 +360,10 @@ class HomeScreen extends StatelessWidget {
                     context.read<TtsCubit>().download(name);
                   },
                   icon: const Icon(Icons.download_rounded),
-                  label: const Text('Download', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                  label: const Text(
+                    'Download',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  ),
                   style: ElevatedButton.styleFrom(
                     padding: const EdgeInsets.all(20),
                     elevation: 0,
@@ -313,7 +387,10 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Text To Speech', style: TextStyle(fontWeight: FontWeight.w600)),
+        title: const Text(
+          'Text To Speech',
+          style: TextStyle(fontWeight: FontWeight.w600),
+        ),
         actions: [
           IconButton(
             icon: const Icon(Icons.settings_rounded),
@@ -328,16 +405,17 @@ class HomeScreen extends StatelessWidget {
           if (state.status == TtsStatus.error) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text(state.errorMessage ?? 'Error'), 
+                content: Text(state.errorMessage ?? 'Error'),
                 backgroundColor: Colors.redAccent,
                 behavior: SnackBarBehavior.floating,
               ),
             );
             context.read<TtsCubit>().resetStatus();
-          } else if (state.status == TtsStatus.success && state.audioPath != null) {
+          } else if (state.status == TtsStatus.success &&
+              state.audioPath != null) {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
-                content: Text('Audio saved successfully!'), 
+                content: Text('Audio saved successfully!'),
                 backgroundColor: Colors.green,
                 behavior: SnackBarBehavior.floating,
               ),
@@ -351,7 +429,10 @@ class HomeScreen extends StatelessWidget {
           }
 
           return SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 16.0),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 20.0,
+              vertical: 16.0,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -360,7 +441,9 @@ class HomeScreen extends StatelessWidget {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(24),
                     border: Border.all(
-                      color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.5),
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.outlineVariant.withValues(alpha: 0.5),
                       width: 1,
                     ),
                     boxShadow: [
@@ -376,7 +459,8 @@ class HomeScreen extends StatelessWidget {
                     expands: true,
                     textAlignVertical: TextAlignVertical.top,
                     decoration: InputDecoration(
-                      hintText: 'Type or paste text here to convert it into speech...',
+                      hintText:
+                          'Type or paste text here to convert it into speech...',
                       hintStyle: TextStyle(color: Colors.grey.shade500),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(24),
@@ -392,19 +476,26 @@ class HomeScreen extends StatelessWidget {
                 const SizedBox(height: 32),
                 Text(
                   'Selected Voice',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 const SizedBox(height: 12),
                 InkWell(
                   onTap: () => _showVoiceSelector(context),
                   borderRadius: BorderRadius.circular(20),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 16,
+                    ),
                     decoration: BoxDecoration(
                       color: Theme.of(context).cardColor,
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(
-                        color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.5),
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.outlineVariant.withValues(alpha: 0.5),
                         width: 1,
                       ),
                       boxShadow: [
@@ -421,7 +512,10 @@ class HomeScreen extends StatelessWidget {
                         Expanded(
                           child: Text(
                             state.selectedVoice?.name ?? 'Choose a voice',
-                            style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 16),
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w500,
+                              fontSize: 16,
+                            ),
                           ),
                         ),
                         const Icon(Icons.keyboard_arrow_down_rounded),
@@ -435,7 +529,9 @@ class HomeScreen extends StatelessWidget {
                     Expanded(
                       flex: 2,
                       child: ElevatedButton.icon(
-                        onPressed: state.text.isEmpty || state.status == TtsStatus.loading
+                        onPressed:
+                            state.text.isEmpty ||
+                                state.status == TtsStatus.loading
                             ? null
                             : () {
                                 if (state.isPlaying) {
@@ -444,18 +540,25 @@ class HomeScreen extends StatelessWidget {
                                   context.read<TtsCubit>().play();
                                 }
                               },
-                        icon: state.isPlaying 
+                        icon: state.isPlaying
                             ? const Icon(Icons.stop_circle_rounded)
                             : const Icon(Icons.play_circle_fill_rounded),
                         label: Text(
                           state.isPlaying ? 'Stop' : 'Play',
-                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                         style: ElevatedButton.styleFrom(
                           padding: const EdgeInsets.all(20),
                           elevation: 0,
-                          backgroundColor: Theme.of(context).colorScheme.primary,
-                          foregroundColor: Theme.of(context).colorScheme.onPrimary,
+                          backgroundColor: Theme.of(
+                            context,
+                          ).colorScheme.primary,
+                          foregroundColor: Theme.of(
+                            context,
+                          ).colorScheme.onPrimary,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(24),
                           ),
@@ -466,23 +569,39 @@ class HomeScreen extends StatelessWidget {
                     Expanded(
                       flex: 1,
                       child: ElevatedButton.icon(
-                        onPressed: state.text.isEmpty || state.status == TtsStatus.loading || state.isPlaying
+                        onPressed:
+                            state.text.isEmpty ||
+                                state.status == TtsStatus.loading ||
+                                state.isPlaying
                             ? null
                             : () => _showDownloadBottomSheet(context),
-                        icon: state.status == TtsStatus.loading && !state.isPlaying
+                        icon:
+                            state.status == TtsStatus.loading &&
+                                !state.isPlaying
                             ? const SizedBox(
                                 height: 20,
                                 width: 20,
-                                child: CircularProgressIndicator(strokeWidth: 2.5),
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2.5,
+                                ),
                               )
                             : const Icon(Icons.download_rounded),
-                        label: const Text('Save', style: TextStyle(fontWeight: FontWeight.bold)),
+                        label: const Text(
+                          'Save',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
                         style: ElevatedButton.styleFrom(
                           padding: const EdgeInsets.all(20),
                           elevation: 0,
-                          backgroundColor: Theme.of(context).colorScheme.primaryContainer,
-                          foregroundColor: Theme.of(context).colorScheme.onPrimaryContainer,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+                          backgroundColor: Theme.of(
+                            context,
+                          ).colorScheme.primaryContainer,
+                          foregroundColor: Theme.of(
+                            context,
+                          ).colorScheme.onPrimaryContainer,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(24),
+                          ),
                         ),
                       ),
                     ),
