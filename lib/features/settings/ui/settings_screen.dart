@@ -75,8 +75,14 @@ class SettingsScreen extends StatelessWidget {
             ),
           ),
           // Custom ad unit for Settings Screen
-          const AdBannerWidget(
-            customAdUnitId: 'ca-app-pub-3940256099942544/6300978111', // Update this with your specific settings ad ID
+          Container(
+            color: Theme.of(context).cardColor,
+            child: const SafeArea(
+              top: false,
+              child: AdBannerWidget(
+                customAdUnitId: 'ca-app-pub-3940256099942544/6300978111', // Update this with your specific settings ad ID
+              ),
+            ),
           ),
         ],
       ),
