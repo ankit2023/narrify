@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
+import 'package:toastification/toastification.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_cubit.dart';
 import 'routes/app_router.dart';
@@ -26,13 +27,15 @@ class MyApp extends StatelessWidget {
       ],
       child: BlocBuilder<ThemeCubit, ThemeState>(
         builder: (context, themeState) {
-          return MaterialApp.router(
-            title: 'Text To Speech',
-            theme: AppTheme.lightTheme(themeState.primaryColor),
-            darkTheme: AppTheme.darkTheme(themeState.primaryColor),
-            themeMode: themeState.themeMode,
-            routerConfig: goRouter,
-            debugShowCheckedModeBanner: false,
+          return ToastificationWrapper(
+            child: MaterialApp.router(
+              title: 'Text To Speech',
+              theme: AppTheme.lightTheme(themeState.primaryColor),
+              darkTheme: AppTheme.darkTheme(themeState.primaryColor),
+              themeMode: themeState.themeMode,
+              routerConfig: goRouter,
+              debugShowCheckedModeBanner: false,
+            ),
           );
         },
       ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../home/cubit/tts_cubit.dart';
 import '../../../core/models/history_item.dart';
+import '../../../core/utils/my_toast.dart';
 import '../../../routes/app_routes.dart';
 
 class HistoryScreen extends StatelessWidget {
@@ -184,31 +185,53 @@ class _HistoryCard extends StatelessWidget {
                               ),
                             ),
                           ),
-                          ElevatedButton.icon(
-                            onPressed: () => _downloadAgain(context),
-                            icon: const Icon(Icons.download_rounded, size: 16),
-                            label: const Text(
-                              'Download',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            style: ElevatedButton.styleFrom(
-                              elevation: 0,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 8,
-                              ),
-                              minimumSize: Size.zero,
-                              backgroundColor: primaryColor.withValues(
-                                alpha: 0.1,
-                              ),
-                              foregroundColor: primaryColor,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                            ),
+                          BlocBuilder<TtsCubit, TtsState>(
+                            builder: (context, state) {
+                              final isThisItemPlaying = state.playingHistoryItemId == item.id && state.isPlaying;
+                              return Row(
+                                children: [
+                                  IconButton(
+                                    onPressed: () => context.read<TtsCubit>().playHistoryItem(item),
+                                    icon: Icon(
+                                      isThisItemPlaying 
+                                          ? Icons.stop_circle_rounded 
+                                          : Icons.play_circle_fill_rounded,
+                                      color: primaryColor,
+                                      size: 32,
+                                    ),
+                                    padding: EdgeInsets.zero,
+                                    constraints: const BoxConstraints(),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  ElevatedButton.icon(
+                                    onPressed: () => _downloadAgain(context),
+                                    icon: const Icon(Icons.download_rounded, size: 16),
+                                    label: const Text(
+                                      'Download',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                    style: ElevatedButton.styleFrom(
+                                      elevation: 0,
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 12,
+                                        vertical: 8,
+                                      ),
+                                      minimumSize: Size.zero,
+                                      backgroundColor: primaryColor.withValues(
+                                        alpha: 0.1,
+                                      ),
+                                      foregroundColor: primaryColor,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              );
+                            },
                           ),
                         ],
                       ),
@@ -333,11 +356,6 @@ class _HistoryCard extends StatelessWidget {
     cubit.selectVoice(voice);
     cubit.download(item.fileName, saveToHistory: false);
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Downloading...'),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
+    MyToast.info('Downloading...');
   }
 }

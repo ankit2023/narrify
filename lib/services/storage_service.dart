@@ -3,15 +3,17 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../core/models/custom_voice.dart';
 import '../core/models/history_item.dart';
+import 'database_service.dart';
 
 class StorageService {
   final SharedPreferences _prefs;
+  final DatabaseService _dbService;
+  
   static const _voicesKey = 'custom_voices';
   static const _themeKey = 'app_theme_mode';
   static const _colorKey = 'app_primary_color';
-  static const _historyKey = 'conversion_history';
 
-  StorageService(this._prefs);
+  StorageService(this._prefs, this._dbService);
 
   ThemeMode getThemeMode() {
     final String? data = _prefs.getString(_themeKey);
@@ -67,31 +69,16 @@ class StorageService {
     );
   }
 
-  List<HistoryItem> getHistory() {
-    final String? data = _prefs.getString(_historyKey);
-    if (data == null) return [];
-    
-    final List<dynamic> jsonList = jsonDecode(data);
-    return jsonList.map((json) => HistoryItem.fromJson(json)).toList();
+  // History Operations (using SQLite)
+  Future<List<HistoryItem>> getHistory() async {
+    return await _dbService.getHistory();
   }
 
   Future<void> saveHistoryItem(HistoryItem item) async {
-    final history = getHistory();
-    history.insert(0, item); // Add to beginning
-    
-    await _prefs.setString(
-      _historyKey,
-      jsonEncode(history.map((h) => h.toJson()).toList()),
-    );
+    await _dbService.insertHistoryItem(item);
   }
 
   Future<void> deleteHistoryItem(String id) async {
-    final history = getHistory();
-    history.removeWhere((h) => h.id == id);
-    
-    await _prefs.setString(
-      _historyKey,
-      jsonEncode(history.map((h) => h.toJson()).toList()),
-    );
+    await _dbService.deleteHistoryItem(id);
   }
 }

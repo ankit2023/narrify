@@ -30,7 +30,7 @@ class TtsCubit extends Cubit<TtsState> {
       }).toList();
       
       final customVoices = _storageService.getCustomVoices();
-      final history = _storageService.getHistory();
+      final history = await _storageService.getHistory();
       
       emit(state.copyWith(
         status: TtsStatus.initial,
@@ -118,7 +118,11 @@ class TtsCubit extends Cubit<TtsState> {
 
   Future<void> stop() async {
     await _ttsService.stop();
-    emit(state.copyWith(isPlaying: false, clearPreviewingVoiceId: true));
+    emit(state.copyWith(
+      isPlaying: false, 
+      clearPreviewingVoiceId: true,
+      clearPlayingHistoryItemId: true,
+    ));
   }
 
   Future<void> previewVoice(CustomVoice voice) async {
@@ -188,7 +192,7 @@ class TtsCubit extends Cubit<TtsState> {
             createdAt: DateTime.now(),
           );
           await _storageService.saveHistoryItem(historyItem);
-          final updatedHistory = _storageService.getHistory();
+          final updatedHistory = await _storageService.getHistory();
           emit(state.copyWith(status: TtsStatus.success, audioPath: path, history: updatedHistory));
         } else {
           emit(state.copyWith(status: TtsStatus.success, audioPath: path));
@@ -209,7 +213,48 @@ class TtsCubit extends Cubit<TtsState> {
 
   Future<void> deleteHistory(String id) async {
     await _storageService.deleteHistoryItem(id);
-    final updatedHistory = _storageService.getHistory();
+    final updatedHistory = await _storageService.getHistory();
     emit(state.copyWith(history: updatedHistory));
+  }
+
+  Future<void> playHistoryItem(HistoryItem item) async {
+    // If clicking the same item, stop it
+    if (state.playingHistoryItemId == item.id && state.isPlaying) {
+      await stop();
+      return;
+    }
+
+    await _ttsService.stop();
+    await Future.delayed(const Duration(milliseconds: 50));
+
+    emit(state.copyWith(
+      playingHistoryItemId: item.id,
+      isPlaying: true,
+      clearPreviewingVoiceId: true,
+    ));
+
+    try {
+      final allVoices = [...state.customVoices, ...state.systemVoices];
+      final voice = allVoices.firstWhere(
+        (v) => v.id == item.voiceId,
+        orElse: () => allVoices.isNotEmpty ? allVoices.first : const CustomVoice(id: 'default', name: 'Default', pitch: 1.0, rate: 0.5),
+      );
+
+      if (voice.voiceName != null) {
+        await _ttsService.setVoice({"name": voice.voiceName!, "locale": voice.locale ?? ""});
+      }
+      await _ttsService.setPitch(voice.pitch);
+      await _ttsService.setRate(voice.rate);
+
+      await _ttsService.speak(item.text);
+
+      if (!isClosed && state.playingHistoryItemId == item.id) {
+        emit(state.copyWith(isPlaying: false, clearPlayingHistoryItemId: true));
+      }
+    } catch (e) {
+      if (!isClosed && state.playingHistoryItemId == item.id) {
+        emit(state.copyWith(isPlaying: false, clearPlayingHistoryItemId: true));
+      }
+    }
   }
 }

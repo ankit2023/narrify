@@ -12,6 +12,7 @@ class TtsState extends Equatable {
   final String? errorMessage;
   final bool isPlaying;
   final String? previewingVoiceId;
+  final String? playingHistoryItemId;
   final List<HistoryItem> history;
 
   const TtsState({
@@ -24,6 +25,7 @@ class TtsState extends Equatable {
     this.errorMessage,
     this.isPlaying = false,
     this.previewingVoiceId,
+    this.playingHistoryItemId,
     this.history = const [],
   });
 
@@ -38,6 +40,8 @@ class TtsState extends Equatable {
     bool? isPlaying,
     String? previewingVoiceId,
     bool clearPreviewingVoiceId = false,
+    String? playingHistoryItemId,
+    bool clearPlayingHistoryItemId = false,
     List<HistoryItem>? history,
   }) {
     return TtsState(
@@ -50,6 +54,7 @@ class TtsState extends Equatable {
       errorMessage: errorMessage ?? this.errorMessage,
       isPlaying: isPlaying ?? this.isPlaying,
       previewingVoiceId: clearPreviewingVoiceId ? null : (previewingVoiceId ?? this.previewingVoiceId),
+      playingHistoryItemId: clearPlayingHistoryItemId ? null : (playingHistoryItemId ?? this.playingHistoryItemId),
       history: history ?? this.history,
     );
   }
@@ -65,6 +70,7 @@ class TtsState extends Equatable {
         errorMessage,
         isPlaying,
         previewingVoiceId,
+        playingHistoryItemId,
         history,
       ];
 }

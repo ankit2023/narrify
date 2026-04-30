@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../routes/app_routes.dart';
+import '../../../core/utils/my_toast.dart';
 import '../cubit/tts_cubit.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -403,23 +404,11 @@ class HomeScreen extends StatelessWidget {
       body: BlocConsumer<TtsCubit, TtsState>(
         listener: (context, state) {
           if (state.status == TtsStatus.error) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(state.errorMessage ?? 'Error'),
-                backgroundColor: Colors.redAccent,
-                behavior: SnackBarBehavior.floating,
-              ),
-            );
+            MyToast.error(state.errorMessage ?? 'An error occurred');
             context.read<TtsCubit>().resetStatus();
           } else if (state.status == TtsStatus.success &&
               state.audioPath != null) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Audio saved successfully!'),
-                backgroundColor: Colors.green,
-                behavior: SnackBarBehavior.floating,
-              ),
-            );
+            MyToast.success('Audio saved successfully!');
             context.read<TtsCubit>().resetStatus();
           }
         },
