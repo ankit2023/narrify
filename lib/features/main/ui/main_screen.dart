@@ -15,10 +15,15 @@ class _MainScreenState extends State<MainScreen> {
 
   final List<Widget> _screens = [const HomeScreen(), const HistoryScreen()];
 
-  Widget _buildNavItem(int index, IconData selectedIcon, IconData unselectedIcon, String label) {
+  Widget _buildNavItem(
+    int index,
+    IconData selectedIcon,
+    IconData unselectedIcon,
+    String label,
+  ) {
     final isSelected = _selectedIndex == index;
-    final color = isSelected 
-        ? Theme.of(context).colorScheme.primary 
+    final color = isSelected
+        ? Theme.of(context).colorScheme.primary
         : Theme.of(context).colorScheme.onSurfaceVariant;
 
     return Expanded(
@@ -32,17 +37,20 @@ class _MainScreenState extends State<MainScreen> {
             children: [
               AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
-                  color: isSelected 
-                      ? Theme.of(context).colorScheme.primaryContainer 
+                  color: isSelected
+                      ? Theme.of(context).colorScheme.primaryContainer
                       : Colors.transparent,
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Icon(
                   isSelected ? selectedIcon : unselectedIcon,
-                  color: isSelected 
-                      ? Theme.of(context).colorScheme.onPrimaryContainer 
+                  color: isSelected
+                      ? Theme.of(context).colorScheme.onPrimaryContainer
                       : color,
                 ),
               ),
@@ -82,7 +90,9 @@ class _MainScreenState extends State<MainScreen> {
               ],
               border: Border(
                 top: BorderSide(
-                  color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.5),
+                  color: Theme.of(
+                    context,
+                  ).colorScheme.outlineVariant.withValues(alpha: 0.5),
                   width: 0.5,
                 ),
               ),
@@ -94,20 +104,32 @@ class _MainScreenState extends State<MainScreen> {
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 child: Row(
                   children: [
-                    _buildNavItem(0, Icons.home_rounded, Icons.home_outlined, 'Home'),
-                    _buildNavItem(1, Icons.history_rounded, Icons.history_outlined, 'History'),
+                    _buildNavItem(
+                      0,
+                      Icons.home_rounded,
+                      Icons.home_outlined,
+                      'Home',
+                    ),
+                    _buildNavItem(
+                      1,
+                      Icons.history_rounded,
+                      Icons.history_outlined,
+                      'History',
+                    ),
                   ],
                 ),
               ),
             ),
           ),
-          
+
           // Ad Banner at the very bottom
           Container(
             color: Theme.of(context).cardColor,
             child: const SafeArea(
               top: false,
-              child: AdBannerWidget(),
+              child: AdBannerWidget(
+                customAdUnitId: "ca-app-pub-6431086869827222/1498370371",
+              ),
             ),
           ),
         ],

@@ -121,8 +121,7 @@ class SettingsScreen extends StatelessWidget {
             child: const SafeArea(
               top: false,
               child: AdBannerWidget(
-                customAdUnitId:
-                    'ca-app-pub-3940256099942544/6300978111', // Update this with your specific settings ad ID
+                customAdUnitId: 'ca-app-pub-6431086869827222/7087708594',
               ),
             ),
           ),

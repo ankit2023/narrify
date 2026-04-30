@@ -1,7 +1,7 @@
 name: text_to_speech
-description: "A new Flutter project."
+description: "Convert text into natural-sounding speech instantly with multiple voices and languages."
 publish_to: 'none'
-version: 0.1.0+1
+version: 1.0.0+1
 
 environment:
   sdk: ^3.11.5
