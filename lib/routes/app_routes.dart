@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 enum AppRoutes {
+  onboarding(name: 'onboarding', path: '/onboarding'),
   home(name: 'home', path: '/'),
   customVoice(name: 'customVoice', path: '/custom-voice'),
   settings(name: 'settings', path: '/settings');

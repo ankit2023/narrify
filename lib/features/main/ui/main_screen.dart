@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import '../../home/ui/home_screen.dart';
 import '../../history/ui/history_screen.dart';
 import '../../../core/widgets/ad_banner_widget.dart';
+import '../../../services/ad_service.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -14,6 +17,14 @@ class _MainScreenState extends State<MainScreen> {
   int _selectedIndex = 0;
 
   final List<Widget> _screens = [const HomeScreen(), const HistoryScreen()];
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      AdService.instance.loadAndShowAppOpenAd();
+    });
+  }
 
   Widget _buildNavItem(
     int index,
@@ -29,37 +40,38 @@ class _MainScreenState extends State<MainScreen> {
     return Expanded(
       child: InkWell(
         onTap: () => setState(() => _selectedIndex = index),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(16.r),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
+          padding: EdgeInsets.symmetric(vertical: 8.h),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 4,
+                padding: EdgeInsets.symmetric(
+                  horizontal: 20.w,
+                  vertical: 4.h,
                 ),
                 decoration: BoxDecoration(
                   color: isSelected
                       ? Theme.of(context).colorScheme.primaryContainer
                       : Colors.transparent,
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(20.r),
                 ),
                 child: Icon(
                   isSelected ? selectedIcon : unselectedIcon,
                   color: isSelected
                       ? Theme.of(context).colorScheme.onPrimaryContainer
                       : color,
+                  size: 24.sp,
                 ),
               ),
-              const SizedBox(height: 4),
+              SizedBox(height: 4.h),
               Text(
                 label,
                 style: TextStyle(
                   color: color,
-                  fontSize: 12,
+                  fontSize: 12.sp,
                   fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                 ),
               ),
@@ -77,6 +89,12 @@ class _MainScreenState extends State<MainScreen> {
       bottomNavigationBar: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          // Ad Banner at the very bottom
+          Container(
+            color: Theme.of(context).cardColor,
+            child: const AdBannerWidget(),
+          ),
+
           // Custom Bottom Navigation Bar
           Container(
             decoration: BoxDecoration(
@@ -84,24 +102,22 @@ class _MainScreenState extends State<MainScreen> {
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: 0.05),
-                  blurRadius: 20,
-                  offset: const Offset(0, -4),
+                  blurRadius: 20.r,
+                  offset: Offset(0, -4.h),
                 ),
               ],
               border: Border(
                 top: BorderSide(
-                  color: Theme.of(
-                    context,
-                  ).colorScheme.outlineVariant.withValues(alpha: 0.5),
+                  color: Theme.of(context).colorScheme.outlineVariant
+                      .withValues(alpha: 0.5),
                   width: 0.5,
                 ),
               ),
             ),
             child: SafeArea(
               top: false,
-              bottom: false, // Bottom safe area handled by Ad or padding below
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
+                padding: EdgeInsets.symmetric(vertical: 8.h),
                 child: Row(
                   children: [
                     _buildNavItem(
@@ -118,17 +134,6 @@ class _MainScreenState extends State<MainScreen> {
                     ),
                   ],
                 ),
-              ),
-            ),
-          ),
-
-          // Ad Banner at the very bottom
-          Container(
-            color: Theme.of(context).cardColor,
-            child: const SafeArea(
-              top: false,
-              child: AdBannerWidget(
-                customAdUnitId: "ca-app-pub-6431086869827222/1498370371",
               ),
             ),
           ),

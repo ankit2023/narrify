@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:toastification/toastification.dart';
 
@@ -28,18 +29,26 @@ class MyApp extends StatelessWidget {
       ],
       child: BlocBuilder<ThemeCubit, ThemeState>(
         builder: (context, themeState) {
-          return ToastificationWrapper(
-            child: MaterialApp.router(
-              title: 'Narrify',
-              theme: AppTheme.lightTheme(themeState.primaryColor),
-              darkTheme: AppTheme.darkTheme(themeState.primaryColor),
-              themeMode: themeState.themeMode,
-              routerConfig: goRouter,
-              debugShowCheckedModeBanner: false,
-            ),
+          return ScreenUtilInit(
+            designSize: const Size(390, 844),
+            minTextAdapt: true,
+            splitScreenMode: true,
+            builder: (context, child) {
+              return ToastificationWrapper(
+                child: MaterialApp.router(
+                  title: 'Narrify',
+                  theme: AppTheme.lightTheme(themeState.primaryColor),
+                  darkTheme: AppTheme.darkTheme(themeState.primaryColor),
+                  themeMode: themeState.themeMode,
+                  routerConfig: goRouter,
+                  debugShowCheckedModeBanner: false,
+                ),
+              );
+            },
           );
         },
       ),
     );
   }
 }
+

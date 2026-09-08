@@ -12,8 +12,17 @@ class StorageService {
   static const _voicesKey = 'custom_voices';
   static const _themeKey = 'app_theme_mode';
   static const _colorKey = 'app_primary_color';
+  static const _onboardingKey = 'has_completed_onboarding';
 
   StorageService(this._prefs, this._dbService);
+
+  bool hasCompletedOnboarding() {
+    return _prefs.getBool(_onboardingKey) ?? false;
+  }
+
+  Future<void> setOnboardingCompleted() async {
+    await _prefs.setBool(_onboardingKey, true);
+  }
 
   ThemeMode getThemeMode() {
     final String? data = _prefs.getString(_themeKey);

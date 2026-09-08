@@ -2,15 +2,17 @@ name: narrify
 description: "Convert text into natural-sounding speech instantly with multiple voices and languages."
 
 publish_to: 'none'
-version: 0.1.0+1
+version: 1.0.0+1
 
 environment:
   sdk: ^3.13.2
 
 dependencies:
+  equatable: ^2.1.0
   flutter:
     sdk: flutter
   flutter_bloc: ^9.1.1
+  flutter_screenutil: ^5.9.3
   flutter_tts: ^4.2.5
   get_it: ^9.2.1
   go_router: ^18.0.1
@@ -31,6 +33,7 @@ flutter:
 
   assets:
     - assets/app_icon.png
+    - assets/onboarding/
 
 flutter_launcher_icons:
   android: true

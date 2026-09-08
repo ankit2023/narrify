@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
+
 import '../../services/storage_service.dart';
 
 class ThemeState extends Equatable {
@@ -24,10 +25,12 @@ class ThemeCubit extends Cubit<ThemeState> {
   final StorageService _storageService;
 
   ThemeCubit(this._storageService)
-      : super(ThemeState(
+    : super(
+        ThemeState(
           themeMode: _storageService.getThemeMode(),
           primaryColor: _storageService.getPrimaryColor(),
-        ));
+        ),
+      );
 
   Future<void> updateTheme(ThemeMode mode) async {
     await _storageService.saveThemeMode(mode);

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import '../../home/cubit/tts_cubit.dart';
 import '../../../core/models/history_item.dart';
 import '../../../core/utils/my_toast.dart';
@@ -12,16 +14,16 @@ class HistoryScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
+        title: Text(
           'History',
-          style: TextStyle(fontWeight: FontWeight.w600),
+          style: TextStyle(fontWeight: FontWeight.w600, fontSize: 20.sp),
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.settings_rounded),
+            icon: Icon(Icons.settings_rounded, size: 24.sp),
             onPressed: () => context.pushScreenName(AppRoutes.settings),
           ),
-          const SizedBox(width: 8),
+          SizedBox(width: 8.w),
         ],
       ),
       body: BlocBuilder<TtsCubit, TtsState>(
@@ -32,7 +34,7 @@ class HistoryScreen extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Container(
-                    padding: const EdgeInsets.all(24),
+                    padding: EdgeInsets.all(24.r),
                     decoration: BoxDecoration(
                       color: Theme.of(
                         context,
@@ -41,18 +43,19 @@ class HistoryScreen extends StatelessWidget {
                     ),
                     child: Icon(
                       Icons.history_rounded,
-                      size: 64,
+                      size: 64.sp,
                       color: Theme.of(
                         context,
                       ).colorScheme.primary.withValues(alpha: 0.3),
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  SizedBox(height: 16.h),
                   Text(
                     'No history yet',
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       color: Colors.grey,
                       fontWeight: FontWeight.w500,
+                      fontSize: 16.sp,
                     ),
                   ),
                 ],
@@ -61,7 +64,7 @@ class HistoryScreen extends StatelessWidget {
           }
 
           return ListView.builder(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+            padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 24.h),
             itemCount: state.history.length,
             itemBuilder: (context, index) {
               final item = state.history[index];
@@ -84,10 +87,10 @@ class _HistoryCard extends StatelessWidget {
     final primaryColor = Theme.of(context).colorScheme.primary;
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 16),
+      margin: EdgeInsets.only(bottom: 16.h),
       decoration: BoxDecoration(
         color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(24.r),
         border: Border.all(
           color: Theme.of(
             context,
@@ -96,21 +99,21 @@ class _HistoryCard extends StatelessWidget {
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
+            blurRadius: 12.r,
+            offset: Offset(0, 4.h),
           ),
         ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(24.r),
         child: IntrinsicHeight(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Container(width: 6, color: primaryColor.withValues(alpha: 0.7)),
+              Container(width: 6.w, color: primaryColor.withValues(alpha: 0.7)),
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.all(16),
+                  padding: EdgeInsets.all(16.r),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -125,27 +128,27 @@ class _HistoryCard extends StatelessWidget {
                                   item.text,
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontWeight: FontWeight.bold,
-                                    fontSize: 16,
+                                    fontSize: 16.sp,
                                     letterSpacing: -0.2,
                                   ),
                                 ),
-                                const SizedBox(height: 6),
+                                SizedBox(height: 6.h),
                                 Row(
                                   children: [
                                     Icon(
                                       Icons.record_voice_over_rounded,
-                                      size: 14,
+                                      size: 14.sp,
                                       color: primaryColor,
                                     ),
-                                    const SizedBox(width: 4),
+                                    SizedBox(width: 4.w),
                                     Text(
                                       item.voiceName,
                                       style: TextStyle(
                                         color: primaryColor,
                                         fontWeight: FontWeight.w600,
-                                        fontSize: 13,
+                                        fontSize: 13.sp,
                                       ),
                                     ),
                                   ],
@@ -154,70 +157,77 @@ class _HistoryCard extends StatelessWidget {
                             ),
                           ),
                           IconButton(
-                            icon: const Icon(
+                            icon: Icon(
                               Icons.delete_outline_rounded,
                               color: Colors.redAccent,
-                              size: 20,
+                              size: 20.sp,
                             ),
                             onPressed: () => _showDeleteBottomSheet(context),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 16),
+                      SizedBox(height: 16.h),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 4,
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 10.w,
+                              vertical: 4.h,
                             ),
                             decoration: BoxDecoration(
                               color: Colors.grey.withValues(alpha: 0.08),
-                              borderRadius: BorderRadius.circular(8),
+                              borderRadius: BorderRadius.circular(8.r),
                             ),
                             child: Text(
                               _formatDate(item.createdAt),
                               style: TextStyle(
                                 color: Colors.grey.shade600,
-                                fontSize: 11,
+                                fontSize: 11.sp,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
                           ),
                           BlocBuilder<TtsCubit, TtsState>(
                             builder: (context, state) {
-                              final isThisItemPlaying = state.playingHistoryItemId == item.id && state.isPlaying;
+                              final isThisItemPlaying =
+                                  state.playingHistoryItemId == item.id &&
+                                  state.isPlaying;
                               return Row(
                                 children: [
                                   IconButton(
-                                    onPressed: () => context.read<TtsCubit>().playHistoryItem(item),
+                                    onPressed: () => context
+                                        .read<TtsCubit>()
+                                        .playHistoryItem(item),
                                     icon: Icon(
-                                      isThisItemPlaying 
-                                          ? Icons.stop_circle_rounded 
+                                      isThisItemPlaying
+                                          ? Icons.stop_circle_rounded
                                           : Icons.play_circle_fill_rounded,
                                       color: primaryColor,
-                                      size: 32,
+                                      size: 32.sp,
                                     ),
                                     padding: EdgeInsets.zero,
                                     constraints: const BoxConstraints(),
                                   ),
-                                  const SizedBox(width: 8),
+                                  SizedBox(width: 8.w),
                                   ElevatedButton.icon(
                                     onPressed: () => _downloadAgain(context),
-                                    icon: const Icon(Icons.download_rounded, size: 16),
-                                    label: const Text(
+                                    icon: Icon(
+                                      Icons.download_rounded,
+                                      size: 16.sp,
+                                    ),
+                                    label: Text(
                                       'Download',
                                       style: TextStyle(
-                                        fontSize: 12,
+                                        fontSize: 12.sp,
                                         fontWeight: FontWeight.bold,
                                       ),
                                     ),
                                     style: ElevatedButton.styleFrom(
                                       elevation: 0,
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 12,
-                                        vertical: 8,
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: 12.w,
+                                        vertical: 8.h,
                                       ),
                                       minimumSize: Size.zero,
                                       backgroundColor: primaryColor.withValues(
@@ -225,7 +235,9 @@ class _HistoryCard extends StatelessWidget {
                                       ),
                                       foregroundColor: primaryColor,
                                       shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(12),
+                                        borderRadius: BorderRadius.circular(
+                                          12.r,
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -264,10 +276,10 @@ class _HistoryCard extends StatelessWidget {
       context: context,
       backgroundColor: Colors.transparent,
       builder: (ctx) => Container(
-        padding: const EdgeInsets.all(24),
+        padding: EdgeInsets.all(24.r),
         decoration: BoxDecoration(
           color: Theme.of(context).scaffoldBackgroundColor,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -275,29 +287,33 @@ class _HistoryCard extends StatelessWidget {
           children: [
             Center(
               child: Container(
-                width: 40,
-                height: 4,
+                width: 40.w,
+                height: 4.h,
                 decoration: BoxDecoration(
                   color: Colors.grey.withValues(alpha: 0.3),
-                  borderRadius: BorderRadius.circular(2),
+                  borderRadius: BorderRadius.circular(2.r),
                 ),
               ),
             ),
-            const SizedBox(height: 24),
+            SizedBox(height: 24.h),
             Text(
               'Delete History',
-              style: Theme.of(
-                context,
-              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.bold,
+                fontSize: 20.sp,
+              ),
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: 12.h),
             Text(
               'Are you sure you want to delete this item? This action cannot be undone.',
-              style: TextStyle(color: Colors.grey.shade600, fontSize: 15),
+              style: TextStyle(
+                color: Colors.grey.shade600,
+                fontSize: 15.sp,
+              ),
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 32),
+            SizedBox(height: 32.h),
             ElevatedButton(
               onPressed: () {
                 context.read<TtsCubit>().deleteHistory(item.id);
@@ -306,24 +322,24 @@ class _HistoryCard extends StatelessWidget {
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.redAccent,
                 foregroundColor: Colors.white,
-                padding: const EdgeInsets.all(16),
+                padding: EdgeInsets.all(16.r),
                 elevation: 0,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(16.r),
                 ),
               ),
-              child: const Text(
+              child: Text(
                 'Delete',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16.sp),
               ),
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: 12.h),
             TextButton(
               onPressed: () => Navigator.pop(ctx),
               style: TextButton.styleFrom(
-                padding: const EdgeInsets.all(16),
+                padding: EdgeInsets.all(16.r),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(16.r),
                 ),
               ),
               child: Text(
@@ -331,11 +347,11 @@ class _HistoryCard extends StatelessWidget {
                 style: TextStyle(
                   color: Colors.grey.shade700,
                   fontWeight: FontWeight.bold,
-                  fontSize: 16,
+                  fontSize: 16.sp,
                 ),
               ),
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: 16.h),
           ],
         ),
       ),

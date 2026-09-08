@@ -1,13 +1,18 @@
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
+import '../../services/ad_service.dart';
+
 class AdBannerWidget extends StatefulWidget {
   final String? customAdUnitId;
+  final AdSize adSize;
 
   const AdBannerWidget({
     super.key,
     this.customAdUnitId,
+    this.adSize = AdSize.fullBanner,
   });
 
   @override
@@ -18,33 +23,30 @@ class _AdBannerWidgetState extends State<AdBannerWidget> {
   BannerAd? _bannerAd;
   bool _isLoaded = false;
 
-  // Default Android ID (used if no custom ID is passed)
-  static const String _defaultAndroidAdUnitId = 'ca-app-pub-3940256099942544/6300978111';
-
   String? get adUnitId {
-    if (!Platform.isAndroid) return null;
-    return widget.customAdUnitId ?? _defaultAndroidAdUnitId;
+    if (!Platform.isAndroid && !Platform.isIOS) return null;
+    return widget.customAdUnitId ?? AdService.instance.bannerAdUnitId;
   }
 
   @override
   void initState() {
     super.initState();
-    if (Platform.isAndroid) {
+    if (Platform.isAndroid || Platform.isIOS) {
       _loadAd();
     }
   }
 
   void _loadAd() {
     final id = adUnitId;
-    if (id == null) return;
+    if (id == null || id.isEmpty) return;
 
     _bannerAd = BannerAd(
       adUnitId: id,
       request: const AdRequest(),
-      size: AdSize.fullBanner,
+      size: widget.adSize,
       listener: BannerAdListener(
         onAdLoaded: (ad) {
-          debugPrint('$ad loaded with ID: $id');
+          debugPrint('[AdBannerWidget] Ad loaded with ID: $id');
           if (mounted) {
             setState(() {
               _isLoaded = true;
@@ -52,7 +54,7 @@ class _AdBannerWidgetState extends State<AdBannerWidget> {
           }
         },
         onAdFailedToLoad: (ad, err) {
-          debugPrint('BannerAd failed to load ($id): $err');
+          debugPrint('[AdBannerWidget] Ad failed to load ($id): $err');
           ad.dispose();
         },
       ),
@@ -67,20 +69,24 @@ class _AdBannerWidgetState extends State<AdBannerWidget> {
 
   @override
   Widget build(BuildContext context) {
-    // Only show on Android
-    if (!Platform.isAndroid) return const SizedBox.shrink();
+    if (!Platform.isAndroid && !Platform.isIOS) {
+      return const SizedBox.shrink();
+    }
 
     if (_isLoaded && _bannerAd != null) {
       return Container(
         alignment: Alignment.center,
         width: double.infinity,
-        height: AdSize.fullBanner.height.toDouble(),
-        // Match the background color to the current theme's scaffold background
+        height: widget.adSize.height.toDouble(),
         color: Theme.of(context).scaffoldBackgroundColor,
-        child: AdWidget(ad: _bannerAd!),
+        child: SizedBox(
+          width: widget.adSize.width.toDouble(),
+          height: widget.adSize.height.toDouble(),
+          child: AdWidget(ad: _bannerAd!),
+        ),
       );
     }
-    
+
     return const SizedBox.shrink();
   }
 }

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import '../../../core/models/custom_voice.dart';
 import '../../../services/injection.dart';
 import '../../home/cubit/tts_cubit.dart';
@@ -24,54 +26,76 @@ class CustomVoiceView extends StatelessWidget {
   Widget build(BuildContext context) {
     final systemVoices = context.read<TtsCubit>().state.systemVoices;
     final primaryColor = Theme.of(context).colorScheme.primary;
-    
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Create Custom Voice', style: TextStyle(fontWeight: FontWeight.w600)),
+        title: Text(
+          'Create Custom Voice',
+          style: TextStyle(fontWeight: FontWeight.w600, fontSize: 20.sp),
+        ),
       ),
       body: BlocBuilder<CustomVoiceCubit, CustomVoiceState>(
         builder: (context, state) {
           return Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20.0),
+            padding: EdgeInsets.symmetric(horizontal: 20.w),
             child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(vertical: 24),
+              padding: EdgeInsets.symmetric(vertical: 24.h),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   TextField(
+                    style: TextStyle(fontSize: 16.sp),
                     decoration: InputDecoration(
                       labelText: 'Voice Profile Name',
+                      labelStyle: TextStyle(fontSize: 14.sp),
                       hintText: 'e.g. My Cool Narrator',
-                      prefixIcon: const Icon(Icons.badge_rounded),
+                      hintStyle: TextStyle(fontSize: 14.sp),
+                      prefixIcon: Icon(Icons.badge_rounded, size: 22.sp),
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(20),
+                        borderRadius: BorderRadius.circular(20.r),
                       ),
                       filled: true,
                       fillColor: Theme.of(context).cardColor,
                     ),
-                    onChanged: (val) => context.read<CustomVoiceCubit>().setName(val),
+                    onChanged: (val) =>
+                        context.read<CustomVoiceCubit>().setName(val),
                   ),
-                  const SizedBox(height: 32),
-                  
-                  _SectionHeader(title: 'Base System Voice', icon: Icons.record_voice_over_rounded),
-                  const SizedBox(height: 12),
+                  SizedBox(height: 32.h),
+
+                  _SectionHeader(
+                    title: 'Base System Voice',
+                    icon: Icons.record_voice_over_rounded,
+                  ),
+                  SizedBox(height: 12.h),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    padding: EdgeInsets.symmetric(horizontal: 16.w),
                     decoration: BoxDecoration(
                       color: Theme.of(context).cardColor,
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.5)),
+                      borderRadius: BorderRadius.circular(20.r),
+                      border: Border.all(
+                        color: Theme.of(context).colorScheme.outlineVariant
+                            .withValues(alpha: 0.5),
+                      ),
                     ),
                     child: DropdownButtonHideUnderline(
                       child: DropdownButton<CustomVoice>(
                         isExpanded: true,
                         value: state.baseVoice,
-                        hint: const Text('Select a base voice'),
-                        borderRadius: BorderRadius.circular(20),
+                        hint: Text(
+                          'Select a base voice',
+                          style: TextStyle(fontSize: 15.sp),
+                        ),
+                        borderRadius: BorderRadius.circular(20.r),
                         items: systemVoices.map((voice) {
                           return DropdownMenuItem(
                             value: voice,
-                            child: Text(voice.name, style: const TextStyle(fontWeight: FontWeight.w500)),
+                            child: Text(
+                              voice.name,
+                              style: TextStyle(
+                                fontWeight: FontWeight.w500,
+                                fontSize: 15.sp,
+                              ),
+                            ),
                           );
                         }).toList(),
                         onChanged: (voice) {
@@ -84,38 +108,48 @@ class CustomVoiceView extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 32),
-                  
-                  _SectionHeader(title: 'Pitch Settings', icon: Icons.height_rounded, value: state.pitch.toStringAsFixed(1)),
+                  SizedBox(height: 32.h),
+
+                  _SectionHeader(
+                    title: 'Pitch Settings',
+                    icon: Icons.height_rounded,
+                    value: state.pitch.toStringAsFixed(1),
+                  ),
                   Slider(
                     value: state.pitch,
                     min: 0.5,
                     max: 2.0,
                     divisions: 15,
                     activeColor: primaryColor,
-                    onChanged: (val) => context.read<CustomVoiceCubit>().setPitch(val),
+                    onChanged: (val) =>
+                        context.read<CustomVoiceCubit>().setPitch(val),
                     onChangeEnd: (val) {
                       // Auto-play preview when user stops sliding
                       context.read<CustomVoiceCubit>().previewVoice();
                     },
                   ),
-                  const SizedBox(height: 24),
-                  
-                  _SectionHeader(title: 'Speech Rate (Speed)', icon: Icons.speed_rounded, value: state.rate.toStringAsFixed(1)),
+                  SizedBox(height: 24.h),
+
+                  _SectionHeader(
+                    title: 'Speech Rate (Speed)',
+                    icon: Icons.speed_rounded,
+                    value: state.rate.toStringAsFixed(1),
+                  ),
                   Slider(
                     value: state.rate,
                     min: 0.1,
                     max: 1.0,
                     divisions: 9,
                     activeColor: primaryColor,
-                    onChanged: (val) => context.read<CustomVoiceCubit>().setRate(val),
+                    onChanged: (val) =>
+                        context.read<CustomVoiceCubit>().setRate(val),
                     onChangeEnd: (val) {
                       // Auto-play preview when user stops sliding
                       context.read<CustomVoiceCubit>().previewVoice();
                     },
                   ),
-                  const SizedBox(height: 48),
-                  
+                  SizedBox(height: 48.h),
+
                   ElevatedButton(
                     onPressed: state.name.isEmpty || state.baseVoice == null
                         ? null
@@ -127,15 +161,21 @@ class CustomVoiceView extends StatelessWidget {
                             }
                           },
                     style: ElevatedButton.styleFrom(
-                      padding: const EdgeInsets.all(18),
+                      padding: EdgeInsets.all(18.r),
                       elevation: 0,
                       backgroundColor: primaryColor,
                       foregroundColor: Theme.of(context).colorScheme.onPrimary,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(24),
+                        borderRadius: BorderRadius.circular(24.r),
                       ),
                     ),
-                    child: const Text('Save Custom Voice', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                    child: Text(
+                      'Save Custom Voice',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16.sp,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -158,29 +198,31 @@ class _SectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Icon(icon, size: 18, color: Colors.grey.shade600),
-        const SizedBox(width: 8),
+        Icon(icon, size: 18.sp, color: Colors.grey.shade600),
+        SizedBox(width: 8.w),
         Text(
           title,
           style: TextStyle(
             fontWeight: FontWeight.bold,
-            fontSize: 14,
+            fontSize: 14.sp,
             color: Colors.grey.shade700,
           ),
         ),
         if (value != null) ...[
           const Spacer(),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+            padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 2.h),
             decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(6),
+              color: Theme.of(context).colorScheme.primary.withValues(
+                alpha: 0.1,
+              ),
+              borderRadius: BorderRadius.circular(6.r),
             ),
             child: Text(
               value!,
               style: TextStyle(
                 fontWeight: FontWeight.bold,
-                fontSize: 12,
+                fontSize: 12.sp,
                 color: Theme.of(context).colorScheme.primary,
               ),
             ),
