@@ -1,3 +1,3 @@
-# narrify
+# Narrify
 
-A new Flutter project.
+Convert text into natural-sounding speech instantly with multiple voices and languages.
