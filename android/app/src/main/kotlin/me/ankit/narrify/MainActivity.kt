@@ -1,4 +1,4 @@
-package com.ankit.text_to_speech
+package me.ankit.narrify
 
 import io.flutter.embedding.android.FlutterActivity
 

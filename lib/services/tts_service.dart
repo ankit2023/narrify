@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -13,13 +14,14 @@ class TtsService {
     await _flutterTts.awaitSpeakCompletion(true);
     if (Platform.isIOS) {
       await _flutterTts.setSharedInstance(true);
-      await _flutterTts.setIosAudioCategory(IosTextToSpeechAudioCategory.playback,
-          [
-            IosTextToSpeechAudioCategoryOptions.allowBluetooth,
-            IosTextToSpeechAudioCategoryOptions.allowBluetoothA2DP,
-            IosTextToSpeechAudioCategoryOptions.mixWithOthers,
-          ],
-          IosTextToSpeechAudioMode.defaultMode
+      await _flutterTts.setIosAudioCategory(
+        IosTextToSpeechAudioCategory.playback,
+        [
+          IosTextToSpeechAudioCategoryOptions.allowBluetooth,
+          IosTextToSpeechAudioCategoryOptions.allowBluetoothA2DP,
+          IosTextToSpeechAudioCategoryOptions.mixWithOthers,
+        ],
+        IosTextToSpeechAudioMode.defaultMode,
       );
     }
   }
@@ -27,7 +29,7 @@ class TtsService {
   Future<List<Map<String, String>>> getVoices() async {
     final dynamic voices = await _flutterTts.getVoices;
     if (voices == null) return [];
-    
+
     List<Map<String, String>> availableVoices = [];
     for (var voice in voices) {
       if (voice is Map) {
@@ -63,11 +65,16 @@ class TtsService {
   Future<String?> synthesizeToFile(String text, String fileNamePrefix) async {
     try {
       final directory = await getApplicationDocumentsDirectory();
-      String fileName = Platform.isAndroid ? "${fileNamePrefix}_output.wav" : "${fileNamePrefix}_output.caf";
+      String fileName = Platform.isAndroid
+          ? "${fileNamePrefix}_output.wav"
+          : "${fileNamePrefix}_output.caf";
       String filePath = "${directory.path}/$fileName";
-      
-      final result = await _flutterTts.synthesizeToFile(text, Platform.isAndroid ? fileName : filePath);
-      
+
+      final result = await _flutterTts.synthesizeToFile(
+        text,
+        Platform.isAndroid ? fileName : filePath,
+      );
+
       if (result == 1) {
         return filePath;
       }

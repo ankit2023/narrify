@@ -1,41 +1,40 @@
-name: text_to_speech
+name: narrify
 description: "Convert text into natural-sounding speech instantly with multiple voices and languages."
+
 publish_to: 'none'
-version: 1.0.0+1
+version: 0.1.0+1
 
 environment:
-  sdk: ^3.11.5
+  sdk: ^3.13.2
 
 dependencies:
-  audioplayers: ^6.6.0
-  equatable: ^2.0.8
   flutter:
     sdk: flutter
   flutter_bloc: ^9.1.1
   flutter_tts: ^4.2.5
   get_it: ^9.2.1
-  go_router: ^17.2.2
-  google_mobile_ads: ^5.1.0
-  path_provider: ^2.1.5
+  go_router: ^18.0.1
+  google_mobile_ads: ^9.1.0
+  path_provider: ^2.1.6
   shared_preferences: ^2.5.5
-  sqflite: ^2.4.1
-  path: ^1.9.1
-  toastification: ^2.3.0
+  sqflite: ^2.4.3
+  toastification: ^3.2.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
-  flutter_launcher_icons: ^0.13.1
-
-flutter_launcher_icons:
-  android: true
-  ios: true
-  image_path: "assets/app_icon.png"
-  adaptive_icon_background: "#151334"
-  adaptive_icon_foreground: "assets/app_icon.png"
+  flutter_launcher_icons: ^0.14.4
 
 flutter:
   uses-material-design: true
+
   assets:
     - assets/app_icon.png
+
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "assets/app_icon.png"
+  adaptive_icon_background: "#151334"
+  adaptive_icon_foreground: "assets/app_icon.png"
