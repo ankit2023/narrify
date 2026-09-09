@@ -12,7 +12,7 @@ class AdBannerWidget extends StatefulWidget {
   const AdBannerWidget({
     super.key,
     this.customAdUnitId,
-    this.adSize = AdSize.fullBanner,
+    this.adSize = AdSize.banner,
   });
 
   @override
