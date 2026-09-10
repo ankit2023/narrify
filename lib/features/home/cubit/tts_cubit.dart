@@ -6,6 +6,8 @@ import '../../../core/models/history_item.dart';
 import '../../../services/storage_service.dart';
 import '../../../services/tts_service.dart';
 
+import '../../../core/utils/voice_name_helper.dart';
+
 part 'tts_state.dart';
 
 class TtsCubit extends Cubit<TtsState> {
@@ -17,18 +19,7 @@ class TtsCubit extends Cubit<TtsState> {
   Future<void> init() async {
     emit(state.copyWith(status: TtsStatus.loading));
     try {
-      final rawVoices = await _ttsService.getVoices();
-      final systemVoices = rawVoices.map((v) {
-        return CustomVoice(
-          id: 'system_${v['name']}',
-          name: v['name'] ?? 'Default Voice',
-          pitch: 1.0,
-          rate: 0.5,
-          locale: v['locale'],
-          voiceName: v['name'],
-        );
-      }).toList();
-      
+      final systemVoices = await _fetchSystemVoices();
       final customVoices = _storageService.getCustomVoices();
       final history = await _storageService.getHistory();
       
@@ -40,10 +31,93 @@ class TtsCubit extends Cubit<TtsState> {
         selectedVoice: systemVoices.isNotEmpty ? systemVoices.first : null,
       ));
     } catch (e) {
+      const fallbackVoice = CustomVoice(
+        id: 'system_default',
+        name: 'Nova',
+        pitch: 1.0,
+        rate: 0.5,
+        locale: 'en-US',
+      );
       emit(state.copyWith(
-        status: TtsStatus.error,
+        status: TtsStatus.initial,
+        systemVoices: const [fallbackVoice],
+        selectedVoice: fallbackVoice,
         errorMessage: 'Failed to load voices: $e',
       ));
+    }
+  }
+
+  Future<List<CustomVoice>> _fetchSystemVoices() async {
+    final rawVoices = await _ttsService.getVoices();
+    List<CustomVoice> systemVoices = [];
+    for (int i = 0; i < rawVoices.length; i++) {
+      final v = rawVoices[i];
+      final displayName = VoiceNameHelper.formatVoiceName(
+        v['name'],
+        v['locale'],
+        i,
+      );
+      systemVoices.add(CustomVoice(
+        id: 'system_${v['name']}',
+        name: displayName,
+        pitch: 1.0,
+        rate: 0.5,
+        locale: v['locale'],
+        voiceName: v['name'],
+      ));
+    }
+
+    if (systemVoices.isEmpty) {
+      final languages = await _ttsService.getLanguages();
+      if (languages.isNotEmpty) {
+        for (int i = 0; i < languages.length; i++) {
+          final lang = languages[i];
+          final displayName = VoiceNameHelper.formatVoiceName(null, lang, i);
+          systemVoices.add(CustomVoice(
+            id: 'system_$lang',
+            name: '$displayName ($lang)',
+            pitch: 1.0,
+            rate: 0.5,
+            locale: lang,
+            voiceName: null,
+          ));
+        }
+      }
+    }
+
+    if (systemVoices.isEmpty) {
+      systemVoices = const [
+        CustomVoice(
+          id: 'system_default',
+          name: 'Nova',
+          pitch: 1.0,
+          rate: 0.5,
+          locale: 'en-US',
+          voiceName: null,
+        ),
+      ];
+    }
+    return systemVoices;
+  }
+
+  Future<void> reloadVoices() async {
+    emit(state.copyWith(status: TtsStatus.loading));
+    try {
+      final systemVoices = await _fetchSystemVoices();
+      final customVoices = _storageService.getCustomVoices();
+      final currentSelected = state.selectedVoice;
+      final allVoices = [...customVoices, ...systemVoices];
+      final newSelected = allVoices.any((v) => v.id == currentSelected?.id)
+          ? currentSelected
+          : (systemVoices.isNotEmpty ? systemVoices.first : null);
+
+      emit(state.copyWith(
+        status: TtsStatus.initial,
+        systemVoices: systemVoices,
+        selectedVoice: newSelected,
+      ));
+    } catch (e) {
+      emit(state.copyWith(status: TtsStatus.initial));
     }
   }
 
@@ -94,6 +168,8 @@ class TtsCubit extends Cubit<TtsState> {
       final voice = state.selectedVoice!;
       if (voice.voiceName != null) {
         await _ttsService.setVoice({"name": voice.voiceName!, "locale": voice.locale ?? ""});
+      } else if (voice.locale != null && voice.locale!.isNotEmpty) {
+        await _ttsService.setLanguage(voice.locale!);
       }
       await _ttsService.setPitch(voice.pitch);
       await _ttsService.setRate(voice.rate);
@@ -147,6 +223,8 @@ class TtsCubit extends Cubit<TtsState> {
     try {
       if (voice.voiceName != null) {
         await _ttsService.setVoice({"name": voice.voiceName!, "locale": voice.locale ?? ""});
+      } else if (voice.locale != null && voice.locale!.isNotEmpty) {
+        await _ttsService.setLanguage(voice.locale!);
       }
       await _ttsService.setPitch(voice.pitch);
       await _ttsService.setRate(voice.rate);
@@ -174,6 +252,8 @@ class TtsCubit extends Cubit<TtsState> {
       final voice = state.selectedVoice!;
       if (voice.voiceName != null) {
         await _ttsService.setVoice({"name": voice.voiceName!, "locale": voice.locale ?? ""});
+      } else if (voice.locale != null && voice.locale!.isNotEmpty) {
+        await _ttsService.setLanguage(voice.locale!);
       }
       await _ttsService.setPitch(voice.pitch);
       await _ttsService.setRate(voice.rate);
@@ -237,7 +317,7 @@ class TtsCubit extends Cubit<TtsState> {
       final allVoices = [...state.customVoices, ...state.systemVoices];
       final voice = allVoices.firstWhere(
         (v) => v.id == item.voiceId,
-        orElse: () => allVoices.isNotEmpty ? allVoices.first : const CustomVoice(id: 'default', name: 'Default', pitch: 1.0, rate: 0.5),
+        orElse: () => allVoices.isNotEmpty ? allVoices.first : const CustomVoice(id: 'default', name: 'Nova', pitch: 1.0, rate: 0.5),
       );
 
       if (voice.voiceName != null) {

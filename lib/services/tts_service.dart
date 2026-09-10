@@ -27,19 +27,52 @@ class TtsService {
   }
 
   Future<List<Map<String, String>>> getVoices() async {
-    final dynamic voices = await _flutterTts.getVoices;
-    if (voices == null) return [];
+    for (int attempt = 0; attempt < 4; attempt++) {
+      try {
+        final dynamic voices = await _flutterTts.getVoices;
+        if (voices is List && voices.isNotEmpty) {
+          List<Map<String, String>> availableVoices = [];
+          for (var voice in voices) {
+            if (voice is Map) {
+              final name = voice["name"]?.toString() ?? "";
+              if (name.isNotEmpty) {
+                availableVoices.add({
+                  "name": name,
+                  "locale": voice["locale"]?.toString() ?? "",
+                });
+              }
+            }
+          }
+          if (availableVoices.isNotEmpty) {
+            return availableVoices;
+          }
+        }
+      } catch (_) {}
 
-    List<Map<String, String>> availableVoices = [];
-    for (var voice in voices) {
-      if (voice is Map) {
-        availableVoices.add({
-          "name": voice["name"]?.toString() ?? "",
-          "locale": voice["locale"]?.toString() ?? "",
-        });
+      if (attempt < 3) {
+        await Future.delayed(Duration(milliseconds: 250 * (attempt + 1)));
       }
     }
-    return availableVoices;
+    return [];
+  }
+
+  Future<List<String>> getLanguages() async {
+    try {
+      final dynamic langs = await _flutterTts.getLanguages;
+      if (langs is List) {
+        return langs
+            .map((l) => l.toString())
+            .where((l) => l.trim().isNotEmpty)
+            .toList();
+      }
+    } catch (_) {}
+    return [];
+  }
+
+  Future<void> setLanguage(String language) async {
+    try {
+      await _flutterTts.setLanguage(language);
+    } catch (_) {}
   }
 
   Future<void> setVoice(Map<String, String> voice) async {

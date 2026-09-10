@@ -10,7 +10,11 @@ class CustomVoiceCubit extends Cubit<CustomVoiceState> {
   final StorageService _storageService;
   final TtsService _ttsService;
 
-  CustomVoiceCubit(this._storageService, this._ttsService) : super(const CustomVoiceState());
+  CustomVoiceCubit(
+    this._storageService,
+    this._ttsService, {
+    CustomVoice? initialBaseVoice,
+  }) : super(CustomVoiceState(baseVoice: initialBaseVoice));
 
   void setName(String name) => emit(state.copyWith(name: name));
   void setPitch(double pitch) => emit(state.copyWith(pitch: pitch));
@@ -27,6 +31,9 @@ class CustomVoiceCubit extends Cubit<CustomVoiceState> {
           "name": state.baseVoice!.voiceName!, 
           "locale": state.baseVoice!.locale ?? ""
         });
+      } else if (state.baseVoice!.locale != null &&
+          state.baseVoice!.locale!.isNotEmpty) {
+        await _ttsService.setLanguage(state.baseVoice!.locale!);
       }
       await _ttsService.setPitch(state.pitch);
       await _ttsService.setRate(state.rate);
